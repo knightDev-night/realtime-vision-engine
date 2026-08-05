@@ -18,8 +18,11 @@ ENV PIP_NO_CACHE_DIR=1 \
     PIP_DISABLE_PIP_VERSION_CHECK=1
 
 # `build-essential` is needed by a few packages that compile on install.
+# `libglib2.0-0` is what even headless OpenCV links against, and lets us verify
+# the cv2 import here rather than discovering the problem in the runtime stage.
 RUN apt-get update && apt-get install -y --no-install-recommends \
         build-essential \
+        libglib2.0-0 \
     && rm -rf /var/lib/apt/lists/*
 
 RUN python -m venv /opt/venv
@@ -37,6 +40,16 @@ RUN pip install --no-cache-dir \
 
 COPY requirements.txt .
 RUN pip install --no-cache-dir -r requirements.txt
+
+# `ultralytics` depends on `opencv-python` (the GUI build), so pip installs it
+# alongside the `opencv-python-headless` we asked for. Both provide the same
+# `cv2` module, and whichever wins needs libGL/X11 at import time — libraries a
+# headless server image has no reason to carry. Removing the GUI build and
+# reinstalling headless guarantees `import cv2` works with glib alone.
+RUN pip uninstall -y opencv-python opencv-contrib-python || true \
+    && pip install --no-cache-dir --force-reinstall --no-deps \
+        opencv-python-headless==4.10.0.84 \
+    && python -c "import cv2; print('cv2', cv2.__version__, 'headless OK')"
 
 # -----------------------------------------------------------------------------
 # Stage 2: runtime
@@ -75,15 +88,15 @@ ARG MODEL_NAME=yolov8n.pt
 ENV MODEL_NAME=${MODEL_NAME} \
     MODEL_DIR=/app/models
 
+# Ultralytics downloads a bare checkpoint name into the working directory, so
+# fetch it here and move it into MODEL_DIR. Kept as discrete shell steps rather
+# than one packed `python -c`: when a build fails, the log then points at the
+# step that broke instead of at a single opaque one-liner.
 RUN mkdir -p /app/models /app/data /home/appuser/.config/Ultralytics \
-    && python -c "\
-from ultralytics import YOLO; \
-import shutil, pathlib; \
-YOLO('${MODEL_NAME}'); \
-src = pathlib.Path('${MODEL_NAME}'); \
-dst = pathlib.Path('/app/models/${MODEL_NAME}'); \
-shutil.copy(src, dst) if src.exists() and not dst.exists() else None; \
-print('cached', dst)" \
+    && python -c "from ultralytics import YOLO; YOLO('${MODEL_NAME}')" \
+    && if [ -f "/app/${MODEL_NAME}" ]; then mv "/app/${MODEL_NAME}" "/app/models/${MODEL_NAME}"; fi \
+    && test -f "/app/models/${MODEL_NAME}" \
+    && echo "cached weights: /app/models/${MODEL_NAME}" \
     && chown -R appuser:appuser /app /home/appuser
 
 USER appuser
