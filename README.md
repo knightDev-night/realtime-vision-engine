@@ -23,7 +23,8 @@ every important YOLO component, written for someone who has not done CV before.
 ## What it does
 
 - **Live detection** — webcam frames stream to the backend over WebSocket and
-  come back with detections in ~80 ms.
+  come back annotated, at whatever rate your hardware sustains (see
+  [Performance](#performance)).
 - **Bounding boxes** — drawn in the browser over the live video (smooth, low
   bandwidth) or server-rendered into the returned JPEG. Toggle between them.
 - **Object statistics** — per-class counts for the current frame, confidence
