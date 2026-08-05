@@ -1,0 +1,104 @@
+# =============================================================================
+# YOLO Vision Dashboard — full stack
+#
+#   docker compose up --build      start everything (first build takes a while:
+#                                  PyTorch is a large download)
+#   docker compose logs -f backend follow backend logs
+#   docker compose down            stop
+#   docker compose down -v         stop and delete the detection database
+#
+# Then open http://localhost:8080
+#
+# NOTE ON CAMERA ACCESS: browsers only expose getUserMedia in a "secure
+# context" — HTTPS, or localhost. http://localhost:8080 works. Reaching this
+# stack from another machine over plain HTTP will NOT work; put it behind a
+# TLS-terminating proxy first.
+# =============================================================================
+
+services:
+  backend:
+    build:
+      context: ./backend
+      dockerfile: Dockerfile
+      args:
+        # Swap for yolov8s.pt (more accurate) or yolo11n.pt (newer generation).
+        MODEL_NAME: yolov8n.pt
+    image: yolo-vision-backend:latest
+    container_name: yolo-backend
+    restart: unless-stopped
+
+    environment:
+      LOG_LEVEL: INFO
+      DEBUG: "false"
+      MODEL_NAME: yolov8n.pt
+      DEVICE: cpu
+      # 640 is the resolution the model was trained at. Drop to 320 to roughly
+      # double the frame rate on a slow CPU, at the cost of small-object recall.
+      IMAGE_SIZE: 640
+      CONFIDENCE_THRESHOLD: "0.35"
+      IOU_THRESHOLD: "0.45"
+      INFERENCE_WORKERS: 2
+      COUNTING_CLASSES: person,car,motorcycle
+      DATABASE_URL: sqlite+aiosqlite:////app/data/detections.db
+      # The browser reaches the API through nginx on :8080, so that is the
+      # origin the backend must accept.
+      CORS_ORIGINS: http://localhost:8080,http://127.0.0.1:8080
+
+    volumes:
+      # Named volumes keep the database and the downloaded weights across
+      # container rebuilds.
+      - detection-data:/app/data
+      - model-cache:/app/models
+
+    # Not published to the host: only nginx needs to reach it. Uncomment to
+    # hit the API or /docs directly during development.
+    # ports:
+    #   - "8000:8000"
+
+    expose:
+      - "8000"
+
+    networks:
+      - yolo-net
+
+    deploy:
+      resources:
+        limits:
+          # Inference is CPU-bound and will happily saturate every core.
+          # Capping keeps the host responsive.
+          cpus: "4.0"
+          memory: 4G
+
+  frontend:
+    build:
+      context: ./frontend
+      dockerfile: Dockerfile
+      args:
+        # Empty = same-origin relative URLs, which is what the nginx proxy wants.
+        VITE_API_BASE: ""
+        VITE_WS_BASE: ""
+    image: yolo-vision-frontend:latest
+    container_name: yolo-frontend
+    restart: unless-stopped
+
+    ports:
+      - "8080:80"
+
+    depends_on:
+      backend:
+        # Wait for the model to finish loading, not merely for the process to
+        # start — otherwise the first page load reports the backend as down.
+        condition: service_healthy
+
+    networks:
+      - yolo-net
+
+volumes:
+  detection-data:
+    driver: local
+  model-cache:
+    driver: local
+
+networks:
+  yolo-net:
+    driver: bridge

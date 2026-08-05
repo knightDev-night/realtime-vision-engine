@@ -1,0 +1,30 @@
+# Keep the build context small — everything here is either rebuilt in the image
+# or must never ship to production.
+
+.venv/
+venv/
+env/
+__pycache__/
+*.py[cod]
+*.egg-info/
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+
+# Weights are downloaded during the build, not copied from the host.
+models/
+*.pt
+
+# Local database and secrets.
+data/
+*.db
+*.db-wal
+*.db-shm
+.env
+.env.*
+!.env.example
+
+tests/
+pytest.ini
+requirements-dev.txt
+README.md

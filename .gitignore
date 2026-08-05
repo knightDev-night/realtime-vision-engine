@@ -1,0 +1,76 @@
+# ---------------------------------------------------------------- Python ---
+__pycache__/
+*.py[cod]
+*$py.class
+*.so
+.Python
+build/
+dist/
+*.egg-info/
+
+# Virtual environments
+.venv/
+venv/
+env/
+ENV/
+
+# Test / type-checker caches
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+.coverage
+htmlcov/
+coverage.xml
+
+# ------------------------------------------------------------------ Node ---
+node_modules/
+dist/
+dist-ssr/
+.vite/
+*.local
+# TypeScript incremental-build state
+*.tsbuildinfo
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+pnpm-debug.log*
+
+# --------------------------------------------------------------- Project ---
+# Model weights — downloaded on first run, too large for git.
+backend/models/
+*.pt
+*.onnx
+*.engine
+
+# SQLite database and its write-ahead log.
+data/
+*.db
+*.db-wal
+*.db-shm
+*.sqlite
+*.sqlite3
+
+# Ultralytics artefacts.
+runs/
+yolo*.pt
+*.yaml.bak
+
+# Secrets — .env.example IS committed, .env is not.
+.env
+.env.*
+!.env.example
+
+# ------------------------------------------------------------------- IDE ---
+.vscode/
+.idea/
+*.swp
+*.swo
+*~
+
+# ------------------------------------------------------------------- OS ----
+.DS_Store
+Thumbs.db
+desktop.ini
+
+# Editor/agent tooling
+.claude/

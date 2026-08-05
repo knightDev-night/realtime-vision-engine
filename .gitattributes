@@ -1,0 +1,19 @@
+# Normalise line endings so the repo is identical on Windows, macOS and Linux.
+* text=auto eol=lf
+
+# Shell scripts must keep LF or they break inside Docker images.
+*.sh   text eol=lf
+Makefile text eol=lf
+
+# Binary files must never be line-ending converted.
+*.png  binary
+*.jpg  binary
+*.jpeg binary
+*.gif  binary
+*.ico  binary
+*.pt   binary
+*.onnx binary
+*.db   binary
+
+# Collapse generated files in diffs and exclude them from language stats.
+package-lock.json linguist-generated=true -diff

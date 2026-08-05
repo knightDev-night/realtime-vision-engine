@@ -1,0 +1,31 @@
+# ---------------------------------------------------------------------------
+# YOLO Vision Dashboard — backend runtime dependencies
+#
+# Install with:   pip install -r requirements.txt
+#
+# GPU NOTE: this installs the CPU build of PyTorch, which is what `ultralytics`
+# pulls in by default and is plenty for a nano model at webcam resolution.
+# For an NVIDIA GPU, install torch first from the CUDA index, then this file:
+#   pip install torch torchvision --index-url https://download.pytorch.org/whl/cu121
+#   pip install -r requirements.txt
+# ---------------------------------------------------------------------------
+
+# --- Web framework ---------------------------------------------------------
+fastapi==0.115.6
+uvicorn[standard]==0.34.0        # ASGI server; [standard] adds the websockets impl
+python-multipart==0.0.20         # required for multipart/form-data file uploads
+websockets==14.1
+
+# --- Configuration ---------------------------------------------------------
+pydantic==2.10.4
+pydantic-settings==2.7.0
+
+# --- Computer vision -------------------------------------------------------
+ultralytics==8.3.55              # YOLO models, training and inference
+opencv-python-headless==4.10.0.84  # 'headless' = no GUI deps, right for servers
+numpy==1.26.4                    # pinned <2.0: some CV wheels still expect it
+pillow==11.0.0
+
+# --- Database --------------------------------------------------------------
+sqlalchemy[asyncio]==2.0.36
+aiosqlite==0.20.0                # async SQLite driver used by SQLAlchemy

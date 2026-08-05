@@ -1,0 +1,158 @@
+@import 'tailwindcss';
+
+/*
+ * Tailwind v4 is configured in CSS rather than a JS config file.
+ * `@theme` entries become both design tokens and utility classes:
+ * `--color-accent` gives you `bg-accent`, `text-accent`, `border-accent`, ...
+ * and `--radius-panel` gives you `rounded-panel`.
+ */
+@theme {
+  /* Surfaces — a dark, slightly blue-shifted neutral ramp. */
+  --color-surface-950: #06070d;
+  --color-surface-900: #0b0d16;
+  --color-surface-850: #10131f;
+  --color-surface-800: #151929;
+  --color-surface-700: #1e2336;
+  --color-surface-600: #2a3149;
+
+  /* Brand + status. */
+  --color-accent: #38bdf8;
+  --color-accent-soft: #7dd3fc;
+  --color-good: #34d399;
+  --color-warn: #fbbf24;
+  --color-bad: #f87171;
+
+  --font-sans: 'Inter', ui-sans-serif, system-ui, -apple-system, 'Segoe UI', sans-serif;
+  --font-mono: ui-monospace, 'JetBrains Mono', 'Cascadia Code', 'Consolas', monospace;
+
+  --radius-panel: 0.875rem;
+}
+
+/*
+ * `@utility` (not `@layer components`) is what v4 requires for a class that
+ * other rules will `@apply`. Only real utilities can be applied; a class merely
+ * defined inside `@layer components` cannot.
+ */
+@utility btn {
+  @apply inline-flex items-center justify-center gap-2 rounded-lg px-3.5 py-2
+         text-sm font-medium transition-colors duration-150
+         disabled:opacity-40 disabled:cursor-not-allowed;
+}
+
+@utility panel {
+  @apply bg-surface-900/70 border border-surface-700/70 rounded-panel
+         backdrop-blur-sm shadow-lg shadow-black/30;
+}
+
+@layer base {
+  html {
+    color-scheme: dark;
+  }
+
+  body {
+    @apply bg-surface-950 text-slate-200 font-sans antialiased;
+    /* Subtle radial glow behind the whole dashboard. */
+    background-image:
+      radial-gradient(ellipse 80% 50% at 50% -10%, rgba(56, 189, 248, 0.12), transparent),
+      radial-gradient(ellipse 60% 50% at 100% 100%, rgba(129, 140, 248, 0.06), transparent);
+    background-attachment: fixed;
+  }
+
+  /* Keyboard focus must stay visible; only suppress it for mouse clicks. */
+  :focus-visible {
+    @apply outline-2 outline-offset-2 outline-accent;
+  }
+
+  ::-webkit-scrollbar {
+    width: 10px;
+    height: 10px;
+  }
+  ::-webkit-scrollbar-track {
+    @apply bg-surface-900;
+  }
+  ::-webkit-scrollbar-thumb {
+    @apply bg-surface-600 rounded-full;
+  }
+  ::-webkit-scrollbar-thumb:hover {
+    @apply bg-slate-600;
+  }
+}
+
+@layer components {
+  .panel-header {
+    @apply flex items-center justify-between gap-3 px-4 py-3
+           border-b border-surface-700/70;
+  }
+
+  .panel-title {
+    @apply text-xs font-semibold uppercase tracking-[0.14em] text-slate-400;
+  }
+
+  .stat-value {
+    @apply font-mono font-semibold tabular-nums;
+  }
+
+  .btn-primary {
+    @apply btn bg-accent text-surface-950 hover:bg-accent-soft;
+  }
+
+  .btn-danger {
+    @apply btn bg-bad/90 text-surface-950 hover:bg-bad;
+  }
+
+  .btn-ghost {
+    @apply btn bg-surface-800 text-slate-300 border border-surface-600
+           hover:bg-surface-700 hover:text-slate-100;
+  }
+
+  .field-label {
+    @apply flex items-center justify-between text-xs font-medium text-slate-400 mb-1.5;
+  }
+
+  .select-input {
+    @apply w-full bg-surface-800 border border-surface-600 rounded-lg
+           px-3 py-2 text-sm text-slate-200
+           focus:border-accent focus:outline-none;
+  }
+
+  /* Range inputs need explicit cross-browser thumb styling. */
+  .slider {
+    @apply w-full h-1.5 rounded-full appearance-none cursor-pointer bg-surface-700;
+  }
+  .slider::-webkit-slider-thumb {
+    @apply appearance-none w-4 h-4 rounded-full bg-accent border-2 border-surface-900
+           shadow transition-transform;
+  }
+  .slider::-webkit-slider-thumb:hover {
+    @apply scale-110;
+  }
+  .slider::-moz-range-thumb {
+    @apply w-4 h-4 rounded-full bg-accent border-2 border-surface-900 shadow;
+  }
+}
+
+@layer utilities {
+  @keyframes pulse-ring {
+    0% {
+      box-shadow: 0 0 0 0 rgba(52, 211, 153, 0.5);
+    }
+    70% {
+      box-shadow: 0 0 0 6px rgba(52, 211, 153, 0);
+    }
+    100% {
+      box-shadow: 0 0 0 0 rgba(52, 211, 153, 0);
+    }
+  }
+  .animate-pulse-ring {
+    animation: pulse-ring 2s cubic-bezier(0.4, 0, 0.6, 1) infinite;
+  }
+
+  /* Respect users who asked the OS to reduce motion. */
+  @media (prefers-reduced-motion: reduce) {
+    .animate-pulse-ring,
+    .animate-spin,
+    .animate-pulse {
+      animation: none;
+    }
+  }
+}
